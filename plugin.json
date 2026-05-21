@@ -81,6 +81,7 @@
           "default": "best",
           "options": {
             "best": "Best Available",
+            "1440p": "1440p",
             "1080p": "1080p",
             "720p": "720p",
             "480p": "480p"

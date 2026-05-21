@@ -1671,6 +1671,7 @@ class Plugin implements ChannelProcessorPluginInterface, PluginInterface, Schedu
     private function qualityToFormat(string $quality): string
     {
         return match ($quality) {
+            '1440p' => 'bestvideo[height<=1440]+bestaudio/best[height<=1440]/best',
             '1080p' => 'bestvideo[height<=1080]+bestaudio/best[height<=1080]/best',
             '720p' => 'bestvideo[height<=720]+bestaudio/best[height<=720]/best',
             '480p' => 'bestvideo[height<=480]+bestaudio/best[height<=480]/best',
