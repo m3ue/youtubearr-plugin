@@ -1,12 +1,11 @@
 {
   "id": "youtubearr",
   "name": "YouTubearr",
-  "version": "1.0.7",
-  "api_version": "1.0.0",
+  "version": "2.0.0",
+  "api_version": "2.0.0",
   "repository": "m3ue/youtubearr-m3ue",
-  "description": "Monitor YouTube channels for livestreams and auto-create/remove channels. Zero API quota — uses yt-dlp.",
-  "entrypoint": "Plugin.php",
-  "class": "AppLocalPlugins\\Youtubearr\\Plugin",
+  "description": "Monitor YouTube channels for livestreams and auto-create/remove channels. Zero API quota - uses yt-dlp.",
+  "entrypoint": "plugin.js",
   "capabilities": [
     "channel_processor",
     "scheduled"
@@ -18,17 +17,8 @@
     "network_egress",
     "queue_jobs",
     "scheduled_runs",
-    "filesystem_write"
+    "yt_dlp"
   ],
-  "schema": {
-    "tables": []
-  },
-  "data_ownership": {
-    "tables": [],
-    "directories": [],
-    "files": [],
-    "default_cleanup_policy": "preserve"
-  },
   "settings": [
     {
       "id": "sources",
@@ -52,7 +42,7 @@
           "type": "textarea",
           "default": "",
           "required": false,
-          "helper_text": "Optional. One YouTube URL or bare video ID per line. These specific streams are checked each cycle — a channel is created when live and removed when ended (same behaviour as handle monitoring). Lines starting with # are ignored.\n\nExamples:\nhttps://www.youtube.com/watch?v=dQw4w9WgXcQ\ndQw4w9WgXcQ\nhttps://youtu.be/dQw4w9WgXcQ"
+          "helper_text": "Optional. One YouTube URL or bare video ID per line. These specific streams are checked each cycle - a channel is created when live and removed when ended (same behavior as handle monitoring). Lines starting with # are ignored.\n\nExamples:\nhttps://www.youtube.com/watch?v=dQw4w9WgXcQ\ndQw4w9WgXcQ\nhttps://youtu.be/dQw4w9WgXcQ"
         }
       ]
     },
@@ -72,7 +62,7 @@
           "label_attribute": "name",
           "scope": "owned",
           "required": true,
-          "helper_text": "Select a yt-dlp Stream Profile to apply to created channels. The Cookies Path configured on this profile will be passed to the m3u-proxy's yt-dlp instance for live stream detection and metadata fetching — the proxy host must have the cookies file at that path."
+          "helper_text": "Select a yt-dlp Stream Profile to apply to created channels. Its Cookies Path is used for yt-dlp lookups (by the m3u-proxy when its integration is on, so the cookies file must be at that path on the proxy's host)."
         },
         {
           "id": "stream_quality",
@@ -134,7 +124,7 @@
             "stream_title": "Stream Title (use the live stream's title)",
             "channel_name": "YouTube Channel Name (e.g. NASA #1, NASA #2)"
           },
-          "helper_text": "How to name created channels. Channel Name mode groups streams by YouTube channel with sequential suffixes (#1, #2…). Suffixes are compacted when a stream ends so there are no gaps."
+          "helper_text": "How to name created channels. Channel Name mode groups streams by YouTube channel with sequential suffixes (#1, #2...). Suffixes are compacted when a stream ends so there are no gaps."
         },
         {
           "id": "starting_channel_number",
@@ -228,7 +218,7 @@
             "stream_thumbnail": "Stream Thumbnail (live stream preview image)",
             "channel_avatar": "Channel Avatar (YouTube channel profile picture)"
           },
-          "helper_text": "Stream Thumbnail uses the live stream's preview image. Channel Avatar fetches the YouTube channel's profile picture — falls back to the stream thumbnail if unavailable."
+          "helper_text": "Stream Thumbnail uses the live stream's preview image. Channel Avatar fetches the YouTube channel's profile picture - falls back to the stream thumbnail if unavailable."
         }
       ]
     },
@@ -245,7 +235,7 @@
           "label": "Enable Automatic Monitoring",
           "type": "boolean",
           "default": false,
-          "helper_text": "Run monitoring automatically on the schedule below. Requires the scheduler to be running (php artisan schedule:run)."
+          "helper_text": "Run monitoring automatically on the schedule below."
         },
         {
           "id": "schedule_cron",
@@ -255,6 +245,14 @@
           "helper_text": "Cron expression for automatic monitoring. Default: every 15 minutes. Examples: */5 * * * * (every 5 min), 0 * * * * (hourly)."
         }
       ]
+    }
+  ],
+  "schedules": [
+    {
+      "action": "check_now",
+      "enabled_setting": "schedule_enabled",
+      "cron_setting": "schedule_cron",
+      "cron": "*/15 * * * *"
     }
   ],
   "actions": [

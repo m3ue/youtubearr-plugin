@@ -18,13 +18,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up PHP
-        uses: shivammathur/setup-php@v2
+      - name: Set up Node
+        uses: actions/setup-node@v4
         with:
-          php-version: '8.3'
+          node-version: '22'
 
       - name: Validate plugin files
-        run: php scripts/validate-plugin.php
+        run: node scripts/validate-plugin.mjs youtubearr
 
       - name: Package plugin artifact
         run: bash scripts/package-plugin.sh
@@ -52,11 +52,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.3'
-
       - name: Package plugin
         run: bash scripts/package-plugin.sh youtubearr-${{ github.ref_name }}.zip
 
@@ -68,14 +63,14 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           name: ${{ github.ref_name }}
+          # JavaScript (plugin API 2) releases are pre-releases until M3U Editor 1.0 is the
+          # stable release, so 0.14's update checker never offers them.
+          prerelease: true
           body: |
             ## Install
 
-            ```bash
-            php artisan plugins:stage-github-release \
-              https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/youtubearr-${{ github.ref_name }}.zip \
-              --sha256=${{ steps.checksum.outputs.sha256 }}
-            ```
+            Requires M3U Editor 1.0 or newer (plugin API 2). Install or update it from the
+            Plugins page; the editor checks this checksum before unpacking it.
 
             **SHA-256:** `${{ steps.checksum.outputs.sha256 }}`
           files: |
