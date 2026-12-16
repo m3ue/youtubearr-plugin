@@ -240,7 +240,7 @@
         {
           "id": "schedule_cron",
           "label": "Monitor Schedule (cron)",
-          "type": "text",
+          "type": "cron",
           "default": "*/15 * * * *",
           "helper_text": "Cron expression for automatic monitoring. Default: every 15 minutes. Examples: */5 * * * * (every 5 min), 0 * * * * (hourly)."
         }
